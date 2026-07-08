@@ -75,5 +75,5 @@ once in Python so the database, forms, and display never drift.
 - Quantified risk scoring (likelihood x impact)
 
 ## Screenshots
+<img width="2383" height="1177" alt="Screenshot From 2026-07-08 15-38-51" src="https://github.com/user-attachments/assets/7c3bacc0-f50f-47ca-a3a4-b8e225d162ec" />
 
-_Add screenshots of the dashboard and item list here (e.g. `docs/img/dashboard.png`)._
