@@ -15,3 +15,11 @@ button, .btn { background: #0f3460; color: #fff; border: 0; padding: 0.6rem 1.2r
               margin-bottom: 1rem; }
 .filter-bar input[type="text"], .filter-bar select { max-width: 200px; padding: 0.4rem; }
 .filter-bar label.inline { display: inline; margin: 0; font-weight: 400; }
+.cards { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+.card { background: #0f3460; color: #fff; border-radius: 8px; padding: 1rem 1.5rem;
+        display: flex; flex-direction: column; min-width: 140px; }
+.card .num { font-size: 2rem; font-weight: 700; }
+.panels { display: flex; flex-wrap: wrap; gap: 2rem; margin-bottom: 1.5rem; }
+.panels section { min-width: 180px; }
+.panels ul { list-style: none; padding: 0; }
+.panels li { padding: 0.2rem 0; border-bottom: 1px solid #eee; }

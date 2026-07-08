@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Security debt overview</h2>
+<div class="cards">
+    <div class="card"><span class="num">{{ total }}</span><span>Total items</span></div>
+    <div class="card"><span class="num">{{ overdue|length }}</span><span>Overdue for review</span></div>
+</div>
+
+<div class="panels">
+    <section>
+        <h3>By severity</h3>
+        <ul>{% for s in severities %}<li>{{ s.value }}: {{ severity_counts.get(s, 0) }}</li>{% endfor %}</ul>
+    </section>
+    <section>
+        <h3>By status</h3>
+        <ul>{% for s in statuses %}<li>{{ s.value }}: {{ status_counts.get(s, 0) }}</li>{% endfor %}</ul>
+    </section>
+    <section>
+        <h3>By category</h3>
+        <ul>{% for name, count in category_counts %}<li>{{ name }}: {{ count }}</li>{% endfor %}</ul>
+    </section>
+</div>
+
+<h3>Overdue for review</h3>
+<table>
+    <thead><tr><th>Title</th><th>Severity</th><th>Owner</th><th>Days overdue</th></tr></thead>
+    <tbody>
+    {% for item in overdue %}
+        <tr class="overdue"><td><a href="/items/{{ item.id }}/edit">{{ item.title }}</a></td>
+            <td>{{ item.severity.value }}</td><td>{{ item.owner }}</td>
+            <td>{{ -item.days_until_review }}</td></tr>
+    {% else %}<tr><td colspan="4">Nothing overdue.</td></tr>{% endfor %}
+    </tbody>
+</table>
+
+<h3>Oldest open items</h3>
+<table>
+    <thead><tr><th>Title</th><th>Status</th><th>Owner</th><th>Days open</th></tr></thead>
+    <tbody>
+    {% for item in oldest_open %}
+        <tr><td><a href="/items/{{ item.id }}/edit">{{ item.title }}</a></td>
+            <td>{{ item.status.value }}</td><td>{{ item.owner }}</td>
+            <td>{{ item.days_open }}</td></tr>
+    {% else %}<tr><td colspan="4">No open items.</td></tr>{% endfor %}
+    </tbody>
+</table>
+{% endblock %}
