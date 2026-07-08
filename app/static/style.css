@@ -11,3 +11,7 @@ form label { display: block; margin: 0.8rem 0 0.2rem; font-weight: 600; }
 form input, form select, form textarea { width: 100%; max-width: 480px; padding: 0.4rem; }
 button, .btn { background: #0f3460; color: #fff; border: 0; padding: 0.6rem 1.2rem;
                border-radius: 4px; cursor: pointer; text-decoration: none; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
+              margin-bottom: 1rem; }
+.filter-bar input[type="text"], .filter-bar select { max-width: 200px; padding: 0.4rem; }
+.filter-bar label.inline { display: inline; margin: 0; font-weight: 400; }

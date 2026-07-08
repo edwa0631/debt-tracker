@@ -14,10 +14,43 @@ templates = Jinja2Templates(directory="app/templates")
 
 
 @router.get("/", response_class=HTMLResponse)
-def list_items(request: Request, db: Session = Depends(get_db)):
-    items = repo.list_items(db)
+def list_items(
+    request: Request,
+    search: str = "",
+    category_id: str = "",
+    severity: str = "",
+    status: str = "",
+    owner: str = "",
+    overdue_only: str = "",
+    db: Session = Depends(get_db),
+):
+    items = repo.list_items(
+        db,
+        search=search or None,
+        category_id=int(category_id) if category_id else None,
+        severity=Severity(severity) if severity else None,
+        status=Status(status) if status else None,
+        owner=owner or None,
+        overdue_only=bool(overdue_only),
+    )
     return templates.TemplateResponse(
-        request, "items_list.html", {"items": items}
+        request,
+        "items_list.html",
+        {
+            "items": items,
+            "categories": repo.list_categories(db),
+            "owners": repo.list_owners(db),
+            "severities": list(Severity),
+            "statuses": list(Status),
+            "filters": {
+                "search": search,
+                "category_id": category_id,
+                "severity": severity,
+                "status": status,
+                "owner": owner,
+                "overdue_only": overdue_only,
+            },
+        },
     )
 
 

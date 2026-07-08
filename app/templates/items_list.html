@@ -1,6 +1,36 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Security debt items</h2>
+<form method="get" class="filter-bar">
+    <input type="text" name="search" placeholder="Search title..." value="{{ filters.search }}">
+    <select name="category_id">
+        <option value="">All categories</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if filters.category_id == c.id|string else '' }}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="severity">
+        <option value="">All severities</option>
+        {% for s in severities %}
+        <option value="{{ s.value }}" {{ 'selected' if filters.severity == s.value else '' }}>{{ s.value }}</option>
+        {% endfor %}
+    </select>
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s.value }}" {{ 'selected' if filters.status == s.value else '' }}>{{ s.value }}</option>
+        {% endfor %}
+    </select>
+    <select name="owner">
+        <option value="">All owners</option>
+        {% for o in owners %}
+        <option value="{{ o }}" {{ 'selected' if filters.owner == o else '' }}>{{ o }}</option>
+        {% endfor %}
+    </select>
+    <label class="inline"><input type="checkbox" name="overdue_only" {{ 'checked' if filters.overdue_only else '' }}> Overdue only</label>
+    <button type="submit">Filter</button>
+    <a class="btn" href="/">Clear</a>
+</form>
 <table>
     <thead>
         <tr>

@@ -171,3 +171,29 @@ def test_add_and_list_category(client):
     )
     assert response.status_code == 303
     assert "Unpatched appliances" in client.get("/categories").text
+
+
+def test_list_filters_by_search(client):
+    db = client._session_factory()
+    category = repo.create_category(db, "Outdated systems")
+    repo.create_item(db, title="Old Windows box", category_id=category.id,
+                     owner="Infra", severity=Severity.HIGH, status=Status.OPEN)
+    repo.create_item(db, title="Expired cert", category_id=category.id,
+                     owner="Infra", severity=Severity.LOW, status=Status.OPEN)
+    db.close()
+    text = client.get("/?search=windows").text
+    assert "Old Windows box" in text
+    assert "Expired cert" not in text
+
+
+def test_list_filters_by_severity(client):
+    db = client._session_factory()
+    category = repo.create_category(db, "Missing MFA")
+    repo.create_item(db, title="High item", category_id=category.id,
+                     owner="A", severity=Severity.HIGH, status=Status.OPEN)
+    repo.create_item(db, title="Low item", category_id=category.id,
+                     owner="A", severity=Severity.LOW, status=Status.OPEN)
+    db.close()
+    text = client.get("/?severity=HIGH").text
+    assert "High item" in text
+    assert "Low item" not in text
