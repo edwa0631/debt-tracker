@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models import Category, SecurityDebtItem, Severity, Status
+from app.models import Category, ItemHistory, SecurityDebtItem, Severity, Status
 
 
 def list_categories(db: Session):
@@ -90,10 +90,27 @@ def get_item(db: Session, item_id: int):
     return db.get(SecurityDebtItem, item_id)
 
 
+_TRACKED_FIELDS = ("status", "severity")
+
+
 def update_item(db: Session, item_id: int, **fields):
     item = get_item(db, item_id)
     if item is None:
         return None
+    for field in _TRACKED_FIELDS:
+        if field not in fields:
+            continue
+        old = getattr(item, field)
+        new = fields[field]
+        if old != new:
+            db.add(
+                ItemHistory(
+                    item_id=item.id,
+                    field=field,
+                    old_value=old.value if old is not None else None,
+                    new_value=new.value if new is not None else None,
+                )
+            )
     for key, value in fields.items():
         setattr(item, key, value)
     db.commit()
@@ -149,5 +166,14 @@ def oldest_open_items(db: Session, limit: int = 5):
         .filter(SecurityDebtItem.status.notin_([Status.REMEDIATED, Status.CLOSED]))
         .order_by(SecurityDebtItem.date_identified.asc())
         .limit(limit)
+        .all()
+    )
+
+
+def get_item_history(db: Session, item_id: int):
+    return (
+        db.query(ItemHistory)
+        .filter(ItemHistory.item_id == item_id)
+        .order_by(ItemHistory.changed_at.desc(), ItemHistory.id.desc())
         .all()
     )

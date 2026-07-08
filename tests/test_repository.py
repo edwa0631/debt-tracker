@@ -167,3 +167,33 @@ def test_oldest_open_items_excludes_closed(db_session):
                      date_identified=date(2022, 1, 1))
     result = repo.oldest_open_items(db_session, limit=5)
     assert [i.title for i in result] == ["Oldest open"]
+
+
+def test_update_logs_status_change(db_session):
+    category = repo.create_category(db_session, "Outdated systems")
+    item = repo.create_item(db_session, title="t", category_id=category.id,
+                            owner="A", severity=Severity.LOW, status=Status.OPEN)
+    repo.update_item(db_session, item.id, status=Status.IN_PROGRESS)
+    history = repo.get_item_history(db_session, item.id)
+    assert len(history) == 1
+    assert history[0].field == "status"
+    assert history[0].old_value == "OPEN"
+    assert history[0].new_value == "IN_PROGRESS"
+
+
+def test_update_no_change_logs_nothing(db_session):
+    category = repo.create_category(db_session, "Outdated systems")
+    item = repo.create_item(db_session, title="t", category_id=category.id,
+                            owner="A", severity=Severity.LOW, status=Status.OPEN)
+    repo.update_item(db_session, item.id, status=Status.OPEN, owner="B")
+    assert repo.get_item_history(db_session, item.id) == []
+
+
+def test_update_logs_severity_and_status_together(db_session):
+    category = repo.create_category(db_session, "Missing MFA")
+    item = repo.create_item(db_session, title="t", category_id=category.id,
+                            owner="A", severity=Severity.LOW, status=Status.OPEN)
+    repo.update_item(db_session, item.id,
+                     severity=Severity.CRITICAL, status=Status.IN_PROGRESS)
+    fields = {h.field for h in repo.get_item_history(db_session, item.id)}
+    assert fields == {"severity", "status"}
