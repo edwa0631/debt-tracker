@@ -17,7 +17,13 @@
             <td>{{ item.status.value }}</td>
             <td>{{ item.owner }}</td>
             <td>{{ item.days_open }}</td>
-            <td><a href="/items/{{ item.id }}/edit">Edit</a></td>
+            <td>
+                <a href="/items/{{ item.id }}/edit">Edit</a>
+                <form method="post" action="/items/{{ item.id }}/delete" style="display:inline"
+                      onsubmit="return confirm('Delete this item?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
         </tr>
     {% else %}
         <tr><td colspan="7">No items yet.</td></tr>

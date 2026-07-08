@@ -112,3 +112,9 @@ def update_item(
     if updated is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return RedirectResponse(url="/", status_code=303)
+
+
+@router.post("/items/{item_id}/delete")
+def delete_item(item_id: int, db: Session = Depends(get_db)):
+    repo.delete_item(db, item_id)
+    return RedirectResponse(url="/", status_code=303)

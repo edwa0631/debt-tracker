@@ -143,3 +143,22 @@ def test_update_item_via_post(client):
     )
     assert response.status_code == 303
     assert "New name" in client.get("/").text
+
+
+def test_delete_item(client):
+    db = client._session_factory()
+    category = repo.create_category(db, "Outdated systems")
+    item = repo.create_item(
+        db,
+        title="Delete me",
+        category_id=category.id,
+        owner="Team",
+        severity=Severity.LOW,
+        status=Status.OPEN,
+    )
+    item_id = item.id
+    db.close()
+
+    response = client.post(f"/items/{item_id}/delete", follow_redirects=False)
+    assert response.status_code == 303
+    assert "Delete me" not in client.get("/").text
