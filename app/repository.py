@@ -1,5 +1,6 @@
 from datetime import date
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import Category, SecurityDebtItem, Severity, Status
@@ -107,3 +108,46 @@ def delete_item(db: Session, item_id: int) -> bool:
     db.delete(item)
     db.commit()
     return True
+
+
+def count_by_severity(db: Session) -> dict:
+    rows = (
+        db.query(SecurityDebtItem.severity, func.count(SecurityDebtItem.id))
+        .group_by(SecurityDebtItem.severity)
+        .all()
+    )
+    return {severity: count for severity, count in rows}
+
+
+def count_by_status(db: Session) -> dict:
+    rows = (
+        db.query(SecurityDebtItem.status, func.count(SecurityDebtItem.id))
+        .group_by(SecurityDebtItem.status)
+        .all()
+    )
+    return {status: count for status, count in rows}
+
+
+def count_by_category(db: Session) -> list:
+    rows = (
+        db.query(Category.name, func.count(SecurityDebtItem.id))
+        .outerjoin(SecurityDebtItem, SecurityDebtItem.category_id == Category.id)
+        .group_by(Category.id)
+        .order_by(Category.name)
+        .all()
+    )
+    return [(name, count) for name, count in rows]
+
+
+def overdue_items(db: Session):
+    return list_items(db, overdue_only=True)
+
+
+def oldest_open_items(db: Session, limit: int = 5):
+    return (
+        db.query(SecurityDebtItem)
+        .filter(SecurityDebtItem.status.notin_([Status.REMEDIATED, Status.CLOSED]))
+        .order_by(SecurityDebtItem.date_identified.asc())
+        .limit(limit)
+        .all()
+    )

@@ -134,3 +134,36 @@ def test_list_owners_distinct_sorted(db_session):
         repo.create_item(db_session, title="t", category_id=category.id,
                          owner=owner, severity=Severity.LOW, status=Status.OPEN)
     assert repo.list_owners(db_session) == ["Alice", "Bob"]
+
+
+def test_count_by_severity(db_session):
+    category = repo.create_category(db_session, "Outdated systems")
+    for sev in [Severity.HIGH, Severity.HIGH, Severity.LOW]:
+        repo.create_item(db_session, title="t", category_id=category.id,
+                         owner="A", severity=sev, status=Status.OPEN)
+    counts = repo.count_by_severity(db_session)
+    assert counts.get(Severity.HIGH) == 2
+    assert counts.get(Severity.LOW) == 1
+
+
+def test_count_by_category_includes_zero(db_session):
+    repo.create_category(db_session, "Empty category")
+    used = repo.create_category(db_session, "Used category")
+    repo.create_item(db_session, title="t", category_id=used.id,
+                     owner="A", severity=Severity.LOW, status=Status.OPEN)
+    counts = dict(repo.count_by_category(db_session))
+    assert counts["Used category"] == 1
+    assert counts["Empty category"] == 0
+
+
+def test_oldest_open_items_excludes_closed(db_session):
+    from datetime import date
+    category = repo.create_category(db_session, "Legacy applications")
+    repo.create_item(db_session, title="Oldest open", category_id=category.id,
+                     owner="A", severity=Severity.LOW, status=Status.OPEN,
+                     date_identified=date(2023, 1, 1))
+    repo.create_item(db_session, title="Old closed", category_id=category.id,
+                     owner="A", severity=Severity.LOW, status=Status.CLOSED,
+                     date_identified=date(2022, 1, 1))
+    result = repo.oldest_open_items(db_session, limit=5)
+    assert [i.title for i in result] == ["Oldest open"]
