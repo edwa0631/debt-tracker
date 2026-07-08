@@ -162,3 +162,12 @@ def test_delete_item(client):
     response = client.post(f"/items/{item_id}/delete", follow_redirects=False)
     assert response.status_code == 303
     assert "Delete me" not in client.get("/").text
+
+
+def test_add_and_list_category(client):
+    response = client.post(
+        "/categories", data={"name": "Unpatched appliances"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert "Unpatched appliances" in client.get("/categories").text
