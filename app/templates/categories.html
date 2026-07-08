@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Categories</h2>
+<ul>
+    {% for c in categories %}<li>{{ c.name }}</li>{% endfor %}
+</ul>
+<form method="post" action="/categories">
+    <label>New category name</label>
+    <input name="name" required>
+    <p><button type="submit">Add category</button></p>
+</form>
+{% endblock %}
