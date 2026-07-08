@@ -210,3 +210,16 @@ def test_list_shows_overdue_label(client):
     text = client.get("/").text
     # Assert the specific review-column badge, not the filter-bar "Overdue only" label
     assert 'class="badge-overdue"' in text
+
+
+def test_edit_page_shows_history(client):
+    db = client._session_factory()
+    category = repo.create_category(db, "Outdated systems")
+    item = repo.create_item(db, title="Old box", category_id=category.id,
+                            owner="Infra", severity=Severity.LOW, status=Status.OPEN)
+    item_id = item.id
+    repo.update_item(db, item_id, status=Status.IN_PROGRESS)
+    db.close()
+    text = client.get(f"/items/{item_id}/edit").text
+    assert "Change history" in text
+    assert "OPEN" in text and "IN_PROGRESS" in text

@@ -25,3 +25,6 @@ button, .btn { background: #0f3460; color: #fff; border: 0; padding: 0.6rem 1.2r
 .panels li { padding: 0.2rem 0; border-bottom: 1px solid #eee; }
 .badge-overdue { background: #c0392b; color: #fff; padding: 0.1rem 0.5rem;
                  border-radius: 10px; font-size: 0.8rem; }
+ul.history { list-style: none; padding: 0; max-width: 480px; }
+ul.history li { padding: 0.4rem 0; border-bottom: 1px solid #eee; }
+ul.history .when { color: #777; font-size: 0.85rem; margin-right: 0.6rem; }

@@ -109,6 +109,7 @@ def edit_item_form(item_id: int, request: Request, db: Session = Depends(get_db)
         "item_form.html",
         {
             "item": item,
+            "history": repo.get_item_history(db, item_id),
             "form_action": f"/items/{item_id}",
             "categories": repo.list_categories(db),
             "severities": list(Severity),
