@@ -35,7 +35,7 @@
     <thead>
         <tr>
             <th>Title</th><th>Category</th><th>Severity</th>
-            <th>Status</th><th>Owner</th><th>Days open</th><th></th>
+            <th>Status</th><th>Owner</th><th>Days open</th><th>Review</th><th></th>
         </tr>
     </thead>
     <tbody>
@@ -48,6 +48,11 @@
             <td>{{ item.owner }}</td>
             <td>{{ item.days_open }}</td>
             <td>
+                {% if item.review_date is none %}—
+                {% elif item.is_overdue %}<span class="badge-overdue">Overdue</span>
+                {% else %}in {{ item.days_until_review }}d{% endif %}
+            </td>
+            <td>
                 <a href="/items/{{ item.id }}/edit">Edit</a>
                 <form method="post" action="/items/{{ item.id }}/delete" style="display:inline"
                       onsubmit="return confirm('Delete this item?');">
@@ -56,7 +61,7 @@
             </td>
         </tr>
     {% else %}
-        <tr><td colspan="7">No items yet.</td></tr>
+        <tr><td colspan="8">No items yet.</td></tr>
     {% endfor %}
     </tbody>
 </table>

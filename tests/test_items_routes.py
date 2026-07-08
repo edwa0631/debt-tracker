@@ -197,3 +197,16 @@ def test_list_filters_by_severity(client):
     text = client.get("/?severity=HIGH").text
     assert "High item" in text
     assert "Low item" not in text
+
+
+def test_list_shows_overdue_label(client):
+    from datetime import date, timedelta
+    db = client._session_factory()
+    category = repo.create_category(db, "Expired certificates")
+    repo.create_item(db, title="Lapsed cert", category_id=category.id,
+                     owner="Platform", severity=Severity.HIGH, status=Status.OPEN,
+                     review_date=date.today() - timedelta(days=2))
+    db.close()
+    text = client.get("/").text
+    # Assert the specific review-column badge, not the filter-bar "Overdue only" label
+    assert 'class="badge-overdue"' in text
