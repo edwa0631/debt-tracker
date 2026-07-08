@@ -17,12 +17,44 @@ def create_category(db: Session, name: str) -> Category:
     return category
 
 
-def list_items(db: Session):
-    return (
-        db.query(SecurityDebtItem)
-        .order_by(SecurityDebtItem.date_identified.asc())
+def list_items(
+    db: Session,
+    *,
+    search: str | None = None,
+    category_id: int | None = None,
+    severity: Severity | None = None,
+    status: Status | None = None,
+    owner: str | None = None,
+    overdue_only: bool = False,
+):
+    query = db.query(SecurityDebtItem)
+    if search:
+        query = query.filter(SecurityDebtItem.title.ilike(f"%{search}%"))
+    if category_id:
+        query = query.filter(SecurityDebtItem.category_id == category_id)
+    if severity:
+        query = query.filter(SecurityDebtItem.severity == severity)
+    if status:
+        query = query.filter(SecurityDebtItem.status == status)
+    if owner:
+        query = query.filter(SecurityDebtItem.owner == owner)
+    if overdue_only:
+        query = query.filter(
+            SecurityDebtItem.review_date.isnot(None),
+            SecurityDebtItem.review_date < date.today(),
+            SecurityDebtItem.status.notin_([Status.REMEDIATED, Status.CLOSED]),
+        )
+    return query.order_by(SecurityDebtItem.date_identified.asc()).all()
+
+
+def list_owners(db: Session) -> list[str]:
+    rows = (
+        db.query(SecurityDebtItem.owner)
+        .distinct()
+        .order_by(SecurityDebtItem.owner)
         .all()
     )
+    return [row[0] for row in rows]
 
 
 def create_item(

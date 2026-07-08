@@ -88,3 +88,49 @@ def test_delete_item(db_session):
     assert repo.delete_item(db_session, item.id) is True
     assert repo.get_item(db_session, item.id) is None
     assert repo.delete_item(db_session, item.id) is False
+
+
+def test_list_items_search_by_title(db_session):
+    category = repo.create_category(db_session, "Outdated systems")
+    repo.create_item(db_session, title="Old Windows box", category_id=category.id,
+                     owner="Infra", severity=Severity.HIGH, status=Status.OPEN)
+    repo.create_item(db_session, title="Expired cert", category_id=category.id,
+                     owner="Infra", severity=Severity.LOW, status=Status.OPEN)
+    titles = [i.title for i in repo.list_items(db_session, search="windows")]
+    assert titles == ["Old Windows box"]
+
+
+def test_list_items_filter_by_severity_and_owner(db_session):
+    category = repo.create_category(db_session, "Missing MFA")
+    repo.create_item(db_session, title="A", category_id=category.id,
+                     owner="Alice", severity=Severity.HIGH, status=Status.OPEN)
+    repo.create_item(db_session, title="B", category_id=category.id,
+                     owner="Bob", severity=Severity.HIGH, status=Status.OPEN)
+    repo.create_item(db_session, title="C", category_id=category.id,
+                     owner="Alice", severity=Severity.LOW, status=Status.OPEN)
+    result = repo.list_items(db_session, severity=Severity.HIGH, owner="Alice")
+    assert [i.title for i in result] == ["A"]
+
+
+def test_list_items_overdue_only(db_session):
+    from datetime import date, timedelta
+    category = repo.create_category(db_session, "Expired certificates")
+    repo.create_item(db_session, title="Overdue open", category_id=category.id,
+                     owner="X", severity=Severity.HIGH, status=Status.OPEN,
+                     review_date=date.today() - timedelta(days=1))
+    repo.create_item(db_session, title="Overdue but closed", category_id=category.id,
+                     owner="X", severity=Severity.HIGH, status=Status.CLOSED,
+                     review_date=date.today() - timedelta(days=1))
+    repo.create_item(db_session, title="Future review", category_id=category.id,
+                     owner="X", severity=Severity.HIGH, status=Status.OPEN,
+                     review_date=date.today() + timedelta(days=5))
+    result = repo.list_items(db_session, overdue_only=True)
+    assert [i.title for i in result] == ["Overdue open"]
+
+
+def test_list_owners_distinct_sorted(db_session):
+    category = repo.create_category(db_session, "Legacy applications")
+    for owner in ["Bob", "Alice", "Bob"]:
+        repo.create_item(db_session, title="t", category_id=category.id,
+                         owner=owner, severity=Severity.LOW, status=Status.OPEN)
+    assert repo.list_owners(db_session) == ["Alice", "Bob"]
