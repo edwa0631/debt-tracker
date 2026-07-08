@@ -54,3 +54,36 @@ def test_list_page_renders_items(client):
     assert response.status_code == 200
     assert "No MFA on admin console" in response.text
     assert "Missing MFA" in response.text
+
+
+def test_new_item_form_renders(client):
+    _seed_one(client)  # ensures at least one category exists
+    response = client.get("/items/new")
+    assert response.status_code == 200
+    assert "New security debt item" in response.text
+
+
+def test_create_item_via_post(client):
+    db = client._session_factory()
+    category = repo.create_category(db, "Outdated systems")
+    category_id = category.id
+    db.close()
+
+    response = client.post(
+        "/items",
+        data={
+            "title": "EOL database server",
+            "description": "",
+            "category_id": str(category_id),
+            "severity": "HIGH",
+            "status": "OPEN",
+            "owner": "DBA team",
+            "date_identified": "2025-01-15",
+            "review_date": "",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+
+    listing = client.get("/")
+    assert "EOL database server" in listing.text
