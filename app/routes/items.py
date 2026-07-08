@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -63,4 +63,52 @@ def create_item(
         date_identified=_parse_date(date_identified),
         review_date=_parse_date(review_date),
     )
+    return RedirectResponse(url="/", status_code=303)
+
+
+@router.get("/items/{item_id}/edit", response_class=HTMLResponse)
+def edit_item_form(item_id: int, request: Request, db: Session = Depends(get_db)):
+    item = repo.get_item(db, item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return templates.TemplateResponse(
+        "item_form.html",
+        {
+            "request": request,
+            "item": item,
+            "form_action": f"/items/{item_id}",
+            "categories": repo.list_categories(db),
+            "severities": list(Severity),
+            "statuses": list(Status),
+        },
+    )
+
+
+@router.post("/items/{item_id}")
+def update_item(
+    item_id: int,
+    title: str = Form(...),
+    description: str = Form(""),
+    category_id: int = Form(...),
+    severity: Severity = Form(...),
+    status: Status = Form(...),
+    owner: str = Form(...),
+    date_identified: str = Form(""),
+    review_date: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    updated = repo.update_item(
+        db,
+        item_id,
+        title=title,
+        description=description or None,
+        category_id=category_id,
+        severity=severity,
+        status=status,
+        owner=owner,
+        date_identified=_parse_date(date_identified),
+        review_date=_parse_date(review_date),
+    )
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Item not found")
     return RedirectResponse(url="/", status_code=303)

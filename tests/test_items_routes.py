@@ -87,3 +87,59 @@ def test_create_item_via_post(client):
 
     listing = client.get("/")
     assert "EOL database server" in listing.text
+
+
+def test_edit_form_prefilled(client):
+    db = client._session_factory()
+    category = repo.create_category(db, "Legacy applications")
+    item = repo.create_item(
+        db,
+        title="Legacy payroll app",
+        category_id=category.id,
+        owner="Finance",
+        severity=Severity.MEDIUM,
+        status=Status.OPEN,
+    )
+    item_id = item.id
+    db.close()
+
+    response = client.get(f"/items/{item_id}/edit")
+    assert response.status_code == 200
+    assert "Legacy payroll app" in response.text
+
+
+def test_edit_missing_returns_404(client):
+    response = client.get("/items/999/edit")
+    assert response.status_code == 404
+
+
+def test_update_item_via_post(client):
+    db = client._session_factory()
+    category = repo.create_category(db, "Legacy applications")
+    item = repo.create_item(
+        db,
+        title="Old name",
+        category_id=category.id,
+        owner="Team",
+        severity=Severity.LOW,
+        status=Status.OPEN,
+    )
+    item_id, category_id = item.id, category.id
+    db.close()
+
+    response = client.post(
+        f"/items/{item_id}",
+        data={
+            "title": "New name",
+            "description": "updated",
+            "category_id": str(category_id),
+            "severity": "CRITICAL",
+            "status": "IN_PROGRESS",
+            "owner": "New team",
+            "date_identified": "2025-02-01",
+            "review_date": "",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert "New name" in client.get("/").text
