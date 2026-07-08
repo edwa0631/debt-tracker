@@ -48,3 +48,43 @@ def test_list_items_orders_by_date_identified(db_session):
     )
     titles = [i.title for i in repo.list_items(db_session)]
     assert titles == ["Older", "Newer"]
+
+
+def test_get_item_returns_none_when_missing(db_session):
+    assert repo.get_item(db_session, 999) is None
+
+
+def test_update_item_changes_fields(db_session):
+    category = repo.create_category(db_session, "Legacy applications")
+    item = repo.create_item(
+        db_session,
+        title="Old app",
+        category_id=category.id,
+        owner="Team A",
+        severity=Severity.LOW,
+        status=Status.OPEN,
+    )
+    updated = repo.update_item(
+        db_session, item.id, status=Status.IN_PROGRESS, owner="Team B"
+    )
+    assert updated.status is Status.IN_PROGRESS
+    assert updated.owner == "Team B"
+
+
+def test_update_item_missing_returns_none(db_session):
+    assert repo.update_item(db_session, 999, owner="X") is None
+
+
+def test_delete_item(db_session):
+    category = repo.create_category(db_session, "Outdated systems")
+    item = repo.create_item(
+        db_session,
+        title="To delete",
+        category_id=category.id,
+        owner="Team",
+        severity=Severity.LOW,
+        status=Status.OPEN,
+    )
+    assert repo.delete_item(db_session, item.id) is True
+    assert repo.get_item(db_session, item.id) is None
+    assert repo.delete_item(db_session, item.id) is False

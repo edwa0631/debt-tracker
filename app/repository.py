@@ -51,3 +51,27 @@ def create_item(
     db.commit()
     db.refresh(item)
     return item
+
+
+def get_item(db: Session, item_id: int):
+    return db.get(SecurityDebtItem, item_id)
+
+
+def update_item(db: Session, item_id: int, **fields):
+    item = get_item(db, item_id)
+    if item is None:
+        return None
+    for key, value in fields.items():
+        setattr(item, key, value)
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+def delete_item(db: Session, item_id: int) -> bool:
+    item = get_item(db, item_id)
+    if item is None:
+        return False
+    db.delete(item)
+    db.commit()
+    return True
