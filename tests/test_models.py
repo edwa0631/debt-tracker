@@ -96,3 +96,31 @@ def test_review_properties_none_when_no_review_date():
     db.commit()
     assert item.days_until_review is None
     assert item.is_overdue is False
+
+
+def test_item_history_row():
+    from app.models import ItemHistory
+    db = make_session()
+    category = Category(name="Missing MFA")
+    db.add(category)
+    db.commit()
+    item = SecurityDebtItem(
+        title="MFA gap", category_id=category.id, owner="Sec",
+        severity=Severity.LOW, status=Status.OPEN,
+        date_identified=date.today(),
+    )
+    db.add(item)
+    db.commit()
+
+    entry = ItemHistory(
+        item_id=item.id, field="status", old_value="OPEN", new_value="IN_PROGRESS"
+    )
+    db.add(entry)
+    db.commit()
+
+    fetched = db.query(ItemHistory).one()
+    assert fetched.item_id == item.id
+    assert fetched.field == "status"
+    assert fetched.old_value == "OPEN"
+    assert fetched.new_value == "IN_PROGRESS"
+    assert fetched.changed_at is not None
