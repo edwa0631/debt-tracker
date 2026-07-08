@@ -17,7 +17,7 @@ templates = Jinja2Templates(directory="app/templates")
 def list_items(request: Request, db: Session = Depends(get_db)):
     items = repo.list_items(db)
     return templates.TemplateResponse(
-        "items_list.html", {"request": request, "items": items}
+        request, "items_list.html", {"items": items}
     )
 
 
@@ -28,9 +28,9 @@ def _parse_date(value: str | None):
 @router.get("/items/new", response_class=HTMLResponse)
 def new_item_form(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(
+        request,
         "item_form.html",
         {
-            "request": request,
             "item": None,
             "form_action": "/items",
             "categories": repo.list_categories(db),
@@ -72,9 +72,9 @@ def edit_item_form(item_id: int, request: Request, db: Session = Depends(get_db)
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return templates.TemplateResponse(
+        request,
         "item_form.html",
         {
-            "request": request,
             "item": item,
             "form_action": f"/items/{item_id}",
             "categories": repo.list_categories(db),

@@ -13,8 +13,9 @@ templates = Jinja2Templates(directory="app/templates")
 @router.get("/categories", response_class=HTMLResponse)
 def list_categories(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(
+        request,
         "categories.html",
-        {"request": request, "categories": repo.list_categories(db)},
+        {"categories": repo.list_categories(db)},
     )
 
 
