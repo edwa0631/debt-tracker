@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Security debt items</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Title</th><th>Category</th><th>Severity</th>
+            <th>Status</th><th>Owner</th><th>Days open</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+        <tr class="{{ 'overdue' if item.is_overdue else '' }}">
+            <td>{{ item.title }}</td>
+            <td>{{ item.category.name }}</td>
+            <td>{{ item.severity.value }}</td>
+            <td>{{ item.status.value }}</td>
+            <td>{{ item.owner }}</td>
+            <td>{{ item.days_open }}</td>
+            <td><a href="/items/{{ item.id }}/edit">Edit</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="7">No items yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
