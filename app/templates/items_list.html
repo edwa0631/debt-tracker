@@ -1,11 +1,42 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Security debt items</h2>
+<form method="get" class="filter-bar">
+    <input type="text" name="search" placeholder="Search title..." value="{{ filters.search }}">
+    <select name="category_id">
+        <option value="">All categories</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if filters.category_id == c.id|string else '' }}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="severity">
+        <option value="">All severities</option>
+        {% for s in severities %}
+        <option value="{{ s.value }}" {{ 'selected' if filters.severity == s.value else '' }}>{{ s.value }}</option>
+        {% endfor %}
+    </select>
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s.value }}" {{ 'selected' if filters.status == s.value else '' }}>{{ s.value }}</option>
+        {% endfor %}
+    </select>
+    <select name="owner">
+        <option value="">All owners</option>
+        {% for o in owners %}
+        <option value="{{ o }}" {{ 'selected' if filters.owner == o else '' }}>{{ o }}</option>
+        {% endfor %}
+    </select>
+    <label class="inline"><input type="checkbox" name="overdue_only" {{ 'checked' if filters.overdue_only else '' }}> Overdue only</label>
+    <button type="submit">Filter</button>
+    <a class="btn" href="/">Clear</a>
+</form>
+<p><a class="btn" href="/export.csv?{{ request.url.query }}">Export CSV</a></p>
 <table>
     <thead>
         <tr>
             <th>Title</th><th>Category</th><th>Severity</th>
-            <th>Status</th><th>Owner</th><th>Days open</th><th></th>
+            <th>Status</th><th>Owner</th><th>Days open</th><th>Review</th><th></th>
         </tr>
     </thead>
     <tbody>
@@ -18,6 +49,11 @@
             <td>{{ item.owner }}</td>
             <td>{{ item.days_open }}</td>
             <td>
+                {% if item.review_date is none %}—
+                {% elif item.is_overdue %}<span class="badge-overdue">Overdue</span>
+                {% else %}in {{ item.days_until_review }}d{% endif %}
+            </td>
+            <td>
                 <a href="/items/{{ item.id }}/edit">Edit</a>
                 <form method="post" action="/items/{{ item.id }}/delete" style="display:inline"
                       onsubmit="return confirm('Delete this item?');">
@@ -26,7 +62,7 @@
             </td>
         </tr>
     {% else %}
-        <tr><td colspan="7">No items yet.</td></tr>
+        <tr><td colspan="8">No items yet.</td></tr>
     {% endfor %}
     </tbody>
 </table>

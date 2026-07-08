@@ -40,4 +40,15 @@
 
     <p><button type="submit">Save</button></p>
 </form>
+{% if item and history %}
+<h3>Change history</h3>
+<ul class="history">
+    {% for h in history %}
+    <li>
+        <span class="when">{{ h.changed_at.strftime("%Y-%m-%d %H:%M") }}</span>
+        <strong>{{ h.field }}</strong>: {{ h.old_value }} &rarr; {{ h.new_value }}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
 {% endblock %}

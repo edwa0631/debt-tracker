@@ -79,3 +79,14 @@ class SecurityDebtItem(Base):
             Status.REMEDIATED,
             Status.CLOSED,
         )
+
+
+class ItemHistory(Base):
+    __tablename__ = "item_history"
+
+    id = Column(Integer, primary_key=True)
+    item_id = Column(Integer, ForeignKey("security_debt_items.id"), nullable=False)
+    changed_at = Column(DateTime, default=_utcnow)
+    field = Column(String, nullable=False)
+    old_value = Column(String, nullable=True)
+    new_value = Column(String, nullable=True)
