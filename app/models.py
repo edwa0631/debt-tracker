@@ -1,5 +1,9 @@
 import enum
-from datetime import date, datetime
+from datetime import date, datetime, timezone
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
 
 from sqlalchemy import (
     Column,
@@ -52,8 +56,8 @@ class SecurityDebtItem(Base):
     owner = Column(String, nullable=False)
     date_identified = Column(Date, nullable=False, default=date.today)
     review_date = Column(Date, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=_utcnow)
+    updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow)
 
     category = relationship("Category", back_populates="items")
 
