@@ -133,18 +133,19 @@ def update_item(
     review_date: str = Form(""),
     db: Session = Depends(get_db),
 ):
-    updated = repo.update_item(
-        db,
-        item_id,
+    fields = dict(
         title=title,
         description=description or None,
         category_id=category_id,
         severity=severity,
         status=status,
         owner=owner,
-        date_identified=_parse_date(date_identified),
         review_date=_parse_date(review_date),
     )
+    parsed_date_identified = _parse_date(date_identified)
+    if parsed_date_identified is not None:
+        fields["date_identified"] = parsed_date_identified
+    updated = repo.update_item(db, item_id, **fields)
     if updated is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return RedirectResponse(url="/", status_code=303)

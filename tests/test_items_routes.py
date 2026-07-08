@@ -223,3 +223,27 @@ def test_edit_page_shows_history(client):
     text = client.get(f"/items/{item_id}/edit").text
     assert "Change history" in text
     assert "OPEN" in text and "IN_PROGRESS" in text
+
+
+def test_update_with_blank_date_identified_preserves_existing(client):
+    from datetime import date
+    db = client._session_factory()
+    category = repo.create_category(db, "Outdated systems")
+    item = repo.create_item(db, title="Keep date", category_id=category.id,
+                            owner="A", severity=Severity.LOW, status=Status.OPEN,
+                            date_identified=date(2024, 3, 1))
+    item_id, category_id = item.id, category.id
+    db.close()
+
+    response = client.post(
+        f"/items/{item_id}",
+        data={"title": "Keep date", "description": "", "category_id": str(category_id),
+              "severity": "LOW", "status": "IN_PROGRESS", "owner": "A",
+              "date_identified": "", "review_date": ""},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    db = client._session_factory()
+    refreshed = repo.get_item(db, item_id)
+    assert refreshed.date_identified == date(2024, 3, 1)
+    db.close()
